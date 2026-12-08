@@ -1,0 +1,8 @@
+*.blend1
+*.blend2
+*.blend@
+/basic_3d_bounce.blend
+/basic_3d_bounce_clip.mp4
+__pycache__/
+.DS_Store
+Thumbs.db
