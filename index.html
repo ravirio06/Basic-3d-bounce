@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Milestone 3 — Basic 3D Bounce (Clip &amp; Source Evidence)</title>
+  <style>
+    :root {
+      --bg: #0f141c;
+      --panel: #171e29;
+      --border: #263244;
+      --text: #eef2f7;
+      --muted: #98a6b8;
+      --accent: #eb572e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      padding: 16px 24px;
+      background: #131923;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    header h1 { margin: 0; font-size: 1.15rem; }
+    header p { margin: 2px 0 0; color: var(--muted); font-size: 0.88rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px 24px 40px;
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .card-head {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    video { width: 100%; display: block; background: #1f2735; }
+    #viewport { width: 100%; height: 380px; background: #1f2735; position: relative; }
+    .hud {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      background: rgba(15, 20, 28, 0.86);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.8rem;
+    }
+    .scrubber {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .scrubber input { flex: 1; }
+    .mini-btn {
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #10161f;
+      color: var(--text);
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .mini-btn.active { border-color: var(--accent); color: var(--accent); }
+    pre {
+      margin: 0;
+      padding: 16px;
+      background: #0b0f15;
+      color: #d6e0ec;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.8rem;
+      overflow: auto;
+      height: 410px;
+      white-space: pre-wrap;
+    }
+    .meta {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.83rem;
+    }
+    .span-full { grid-column: 1 / -1; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Milestone 3 — Basic 3D Bounce (Clip &amp; Source Evidence)</h1>
+      <p>Ball drop (Frame 1) &rarr; Floor contact (Frame 19, Bottom = 0.00) &rarr; Rebound (Frame 35) &rarr; Settle (Frame 49)</p>
+    </div>
+    <div class="actions">
+      <a class="btn btn-primary" href="bounce_clip.webm" download>Download Clip (.webm)</a>
+      <a class="btn" href="create_bounce_project.py" download>create_bounce_project.py</a>
+      <a class="btn" href="https://github.com/ravirio06/basic-3d-bounce" target="_blank">GitHub Repo</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <div class="card-head">
+        <span>Rendered Bounce Clip (<code>bounce_clip.webm</code> &bull; 49 frames @ 24 fps)</span>
+        <a class="mini-btn" href="bounce_clip.webm" target="_blank" style="text-decoration:none;">Open Raw Clip</a>
+      </div>
+      <video controls autoplay loop muted playsinline src="bounce_clip.webm"></video>
+      <div class="meta">
+        Ground top surface is strictly at <code>z = 0.0</code>; sphere radius <code>R = 0.50</code>; contact keyframes sit at <code>Z = 0.50</code> with <code>VECTOR</code> handles so the bottom never penetrates the floor.
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <span>Blender Source Script (<code>create_bounce_project.py</code>)</span>
+        <button id="copyBtn" class="mini-btn" type="button">Copy</button>
+      </div>
+      <pre id="codeView">Loading...</pre>
+    </section>
+
+    <section class="card span-full">
+      <div class="card-head">
+        <span>Interactive 3D Bounce Inspector (Drag to orbit &bull; Scrub frames 1&ndash;49)</span>
+        <button id="playBtn" class="mini-btn active" type="button">Pause</button>
+      </div>
+      <div id="viewport">
+        <div id="hud" class="hud">Frame: 01 / 49 | Center Z: 3.50 | Bottom: 3.00 (&ge; 0.00)</div>
+      </div>
+      <div class="scrubber">
+        <span style="font-size:0.82rem;color:#98a6b8;">Frame:</span>
+        <input id="frameSlider" type="range" min="1" max="49" value="1" step="1" />
+        <span id="frameLabel" style="font-family:monospace;font-size:0.85rem;">1 / 49</span>
+      </div>
+    </section>
+  </main>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    const container = document.getElementById('viewport');
+    const hud = document.getElementById('hud');
+    const slider = document.getElementById('frameSlider');
+    const frameLabel = document.getElementById('frameLabel');
+    const playBtn = document.getElementById('playBtn');
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x1f2735);
+    const camera = new THREE.PerspectiveCamera(42, container.clientWidth / container.clientHeight, 0.1, 100);
+    camera.position.set(5.5, 3.2, 6.5);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.shadowMap.enabled = true;
+    container.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.set(0, 1.4, 0);
+    controls.enableDamping = true;
+    controls.update();
+
+    scene.add(new THREE.HemisphereLight(0xd8e2f0, 0x1a202c, 0.85));
+    const key = new THREE.DirectionalLight(0xfff4e6, 2.3);
+    key.position.set(3, 6.5, 4);
+    key.castShadow = true;
+    scene.add(key);
+
+    const ground = new THREE.Mesh(
+      new THREE.BoxGeometry(10, 0.2, 10),
+      new THREE.MeshStandardMaterial({ color: 0x242e3d, roughness: 0.78 })
+    );
+    ground.position.set(0, -0.1, 0);
+    ground.receiveShadow = true;
+    scene.add(ground);
+    const grid = new THREE.GridHelper(10, 10, 0x64748b, 0x334155);
+    grid.position.y = 0.002;
+    scene.add(grid);
+
+    const R = 0.50;
+    const ball = new THREE.Mesh(
+      new THREE.SphereGeometry(R, 32, 24),
+      new THREE.MeshStandardMaterial({ color: 0xeb572e, roughness: 0.28 })
+    );
+    ball.castShadow = true;
+    scene.add(ball);
+
+    function ballCenterAtFrame(f) {
+      if (f <= 19) {
+        const u = (f - 1) / 18;
+        return R + 3.0 * (1 - u * u);
+      }
+      if (f <= 35) {
+        const u = (f - 19) / 16;
+        return R + 1.6 * (1 - (1 - u) * (1 - u));
+      }
+      const u = (f - 35) / 14;
+      return R + 1.6 * (1 - u * u);
+    }
+
+    let playing = true;
+    let currentFrame = 1;
+    let lastStep = performance.now();
+
+    function applyFrame(f) {
+      currentFrame = f;
+      const z = ballCenterAtFrame(f);
+      const bottom = Math.max(0, z - R);
+      ball.position.y = z;
+      slider.value = String(f);
+      frameLabel.textContent = `${f} / 49`;
+      hud.textContent = `Frame: ${String(f).padStart(2, '0')} / 49 | Center Z: ${z.toFixed(2)} | Bottom: ${bottom.toFixed(2)} (>= 0.00)`;
+    }
+    applyFrame(1);
+
+    playBtn.addEventListener('click', () => {
+      playing = !playing;
+      playBtn.textContent = playing ? 'Pause' : 'Play';
+      playBtn.classList.toggle('active', playing);
+    });
+    slider.addEventListener('input', () => {
+      playing = false;
+      playBtn.textContent = 'Play';
+      playBtn.classList.remove('active');
+      applyFrame(parseInt(slider.value, 10));
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = container.clientWidth / container.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(container.clientWidth, container.clientHeight);
+    });
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      if (playing && now - lastStep >= 1000 / 24) {
+        lastStep = now;
+        const next = currentFrame >= 49 ? 1 : currentFrame + 1;
+        applyFrame(next);
+      }
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    requestAnimationFrame(animate);
+
+    fetch('create_bounce_project.py').then((r) => r.text()).then((t) => {
+      document.getElementById('codeView').textContent = t;
+    });
+    document.getElementById('copyBtn').addEventListener('click', async () => {
+      await navigator.clipboard.writeText(document.getElementById('codeView').textContent);
+      const b = document.getElementById('copyBtn');
+      b.textContent = 'Copied!';
+      setTimeout(() => (b.textContent = 'Copy'), 1500);
+    });
+  </script>
+</body>
+</html>
