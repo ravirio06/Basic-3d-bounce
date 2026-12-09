@@ -1,6 +1,6 @@
 # Milestone 3 — Basic 3D Bounce
 
-Live interactive preview & clip evidence: **https://ravirio06.github.io/Basic-3d-bounce-github/**
+Live interactive preview & clip evidence: **https://ravirio06.github.io/Basic-3d-bounce/**
 
 ## Pass Checklist Coverage
 - **Ball & Ground Scene (`create_bounce_project.py`):** Creates a smooth sphere (`R = 0.50`) above a ground slab whose top surface sits strictly at `z = 0.0`, and saves `basic_3d_bounce.blend`.
